@@ -19,7 +19,7 @@ What each role can do:
 Business rules enforced in the code:
 
 - A case needs 1 to 3 valid images of at most 5 MB each
-- The map pin must be inside the pilot area (Cebu City)
+- The map pin must be inside Cebu City and within the chosen barangay's radius
 - A user can post at most 10 cases per day
 - Status can only move from open to being handled to resolved, and only the reporter or an admin can change it
 - Every status change creates a history record
@@ -109,6 +109,8 @@ python manage.py runserver
 
 Open http://127.0.0.1:8000 in your browser.
 
+Run `python manage.py seed_barangays` again after pulling updates, so the barangay center points are saved.
+
 ## Using the App
 
 1. Register a resident account at `/register/`, or log in with an existing one
@@ -117,25 +119,32 @@ Open http://127.0.0.1:8000 in your browser.
 
 Case photos are saved in the local `media/` folder, which is not stored in Git.
 
+## Running the tests
+
+python manage.py test
+
+The test command switches to an in-memory SQLite database, so it never touches your Supabase data. The application itself runs on PostgreSQL (Supabase). There are 27 tests covering the case flow (valid and invalid input), login requirements, blocked access to other users' cases, status rules, and the account features.
+
 ## Test Accounts
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | provided in the PD2 report | provided in the PD2 report |
-| Resident | provided in the PD2 report | provided in the PD2 report |
+| Admin | carezatiro7@gmail.com | passwordNIsiya.101 |
+| Resident | augie@gmail.com | passwordNIaugie |
 
 ## Branching
 
 - `main`: stable code only
 - `develop`: integration branch
-- `feature/<name>`: one branch per feature, merged into `develop` through a pull request
+- `feature/<name>`: one branch per feature
+- `fix/<issue>`, `hardening/<area>`, `test/<area>`, `docs/<name>`: work branches merged into `develop` through pull requests
 
 ## Known Limitations
 
 - Email/OTP verification is not implemented yet
 - Photos are stored locally instead of in Supabase Storage
 - The pilot-area check uses a rectangle around Cebu City, not exact barangay boundaries
-- A resident cannot undo an accidental status change. An admin must reopen the case.
+- A resident cannot undo a status change by design (BR-11). An admin must reopen the case.
 
 ## Planned Features
 
