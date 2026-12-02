@@ -1,3 +1,5 @@
+import math
+
 from django import forms
 from django.utils import timezone
 
@@ -10,6 +12,15 @@ MAX_PHOTO_MB = 5
 MAX_CASES_PER_DAY = 10
 PILOT_MIN_LAT, PILOT_MAX_LAT = 10.20, 10.50
 PILOT_MIN_LNG, PILOT_MAX_LNG = 123.70, 124.00
+
+
+def distance_km(lat1, lng1, lat2, lng2):
+    radius = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = p2 - p1
+    dl = math.radians(lng2 - lng1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * radius * math.asin(math.sqrt(a))
 
 
 def add_bootstrap_classes(form):
@@ -112,16 +123,35 @@ class CaseForm(forms.ModelForm):
         cleaned = super().clean()
 
         lat, lng = cleaned.get("latitude"), cleaned.get("longitude")
+        barangay = cleaned.get("barangay")
         if lat is not None and lng is not None:
-            if not (
+            inside_city = (
                 PILOT_MIN_LAT <= float(lat) <= PILOT_MAX_LAT
                 and PILOT_MIN_LNG <= float(lng) <= PILOT_MAX_LNG
-            ):
+            )
+            if not inside_city:
                 self.add_error(
                     "latitude",
                     "The pin must be inside the pilot area (Cebu City). "
                     "Click the map to place it.",
                 )
+            elif (
+                barangay is not None
+                and barangay.center_latitude is not None
+                and barangay.center_longitude is not None
+            ):
+                away = distance_km(
+                    float(lat),
+                    float(lng),
+                    float(barangay.center_latitude),
+                    float(barangay.center_longitude),
+                )
+                if away > float(barangay.radius_km):
+                    self.add_error(
+                        "latitude",
+                        f"The pin must be within {barangay.radius_km} km of "
+                        f"{barangay.name}. Click the map to place it.",
+                    )
 
         if "photos" in cleaned:
             editing = bool(self.instance.pk)

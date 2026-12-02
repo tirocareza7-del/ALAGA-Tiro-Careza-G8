@@ -252,3 +252,23 @@ class CaseStatusAndDeleteTests(CaseTestBase):
         self.case.refresh_from_db()
         self.assertTrue(self.case.is_hidden)
         self.assertTrue(AnimalCase.objects.filter(pk=self.case.pk).exists())
+
+class BarangayPinTests(CaseTestBase):
+    def setUp(self):
+        self.barangay.center_latitude = "10.316000"
+        self.barangay.center_longitude = "123.915000"
+        self.barangay.radius_km = "1.50"
+        self.barangay.save()
+        self.client.force_login(self.owner)
+
+    def test_pin_near_barangay_center_is_accepted(self):
+        self.client.post(reverse("case_create"), self.payload())
+        self.assertEqual(AnimalCase.objects.count(), 1)
+
+    def test_pin_in_city_but_far_from_barangay_is_rejected(self):
+        response = self.client.post(
+            reverse("case_create"),
+            self.payload(latitude="10.440000", longitude="123.800000"),
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(AnimalCase.objects.count(), 0)
