@@ -14,6 +14,13 @@ class Barangay(models.Model):
     name = models.CharField(max_length=100)
     city = models.CharField(max_length=100, default="Cebu City")
     is_pilot = models.BooleanField(default=True)
+    center_latitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True
+    )
+    center_longitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True
+    )
+    radius_km = models.DecimalField(max_digits=4, decimal_places=2, default=1.5)
 
     class Meta:
         ordering = ["name"]

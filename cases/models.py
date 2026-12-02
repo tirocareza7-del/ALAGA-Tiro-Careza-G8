@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.urls import reverse
+from django.core.validators import MaxValueValidator, MinLengthValidator, MinValueValidator
 
 from accounts.models import Barangay
 
@@ -37,13 +38,21 @@ class AnimalCase(models.Model):
     )
     case_type = models.CharField(max_length=20, choices=CaseType.choices)
     animal_type = models.CharField(max_length=50, choices=AnimalType.choices)
-    description = models.TextField()
+    description = models.TextField(validators=[MinLengthValidator(10)])
     urgency_level = models.CharField(max_length=20, choices=Urgency.choices)
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.OPEN
     )
-    latitude = models.DecimalField(max_digits=9, decimal_places=6)
-    longitude = models.DecimalField(max_digits=9, decimal_places=6)
+    latitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        validators=[MinValueValidator(-90), MaxValueValidator(90)],
+    )
+    longitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        validators=[MinValueValidator(-180), MaxValueValidator(180)],
+    )
     address_note = models.CharField(max_length=255, null=True, blank=True)
     is_hidden = models.BooleanField(default=False)
     posted_at = models.DateTimeField(auto_now_add=True)
