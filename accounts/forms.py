@@ -96,10 +96,14 @@ class ProfileUpdateForm(forms.ModelForm):
         max_length=20,
         validators=[RegexValidator(r"^\+?[0-9\s-]{7,20}$", "Enter a valid phone number.")],
     )
+    barangay = forms.ModelChoiceField(
+        queryset=Barangay.objects.filter(is_pilot=True),
+        empty_label="Select your barangay",
+    )
 
     class Meta:
         model = AppUser
-        fields = ["full_name", "email", "phone"]
+        fields = ["full_name", "email", "phone", "barangay"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

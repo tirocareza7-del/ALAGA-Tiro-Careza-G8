@@ -83,7 +83,12 @@ class AccountTests(TestCase):
         self.client.force_login(self.resident)
         self.client.post(
             reverse("profile_edit"),
-            {"full_name": "Renamed Resident", "email": "resident@example.com", "phone": ""},
+            {
+                "full_name": "Renamed Resident",
+                "email": "resident@example.com",
+                "phone": "",
+                "barangay": self.resident.barangay_id,
+            },
         )
         self.resident.refresh_from_db()
         self.second.refresh_from_db()
@@ -94,8 +99,31 @@ class AccountTests(TestCase):
         self.client.force_login(self.resident)
         response = self.client.post(
             reverse("profile_edit"),
-            {"full_name": "Resident One", "email": "second@example.com", "phone": ""},
+            {
+                "full_name": "Resident One",
+                "email": "second@example.com",
+                "phone": "",
+                "barangay": self.barangay.pk,
+            },
         )
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "already exists")
         self.resident.refresh_from_db()
         self.assertEqual(self.resident.email, "resident@example.com")
+
+    def test_profile_edit_can_change_barangay(self):
+        new_barangay = Barangay.objects.create(
+            name="Lahug", city="Cebu City", is_pilot=True
+        )
+        self.client.force_login(self.resident)
+        self.client.post(
+            reverse("profile_edit"),
+            {
+                "full_name": "Resident One",
+                "email": "resident@example.com",
+                "phone": "",
+                "barangay": new_barangay.pk,
+            },
+        )
+        self.resident.refresh_from_db()
+        self.assertEqual(self.resident.barangay, new_barangay)
