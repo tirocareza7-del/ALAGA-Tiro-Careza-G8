@@ -116,7 +116,7 @@ venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-4. Create your `.env` file from the example
+4. Create `.env` file from the example
 
 ```
 copy .env.example .env
@@ -129,7 +129,7 @@ Open `.env` and fill in these values:
 | `SECRET_KEY` | A long random string. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(50))"` |
 | `DEBUG` | `True` for local development |
 | `ALLOWED_HOSTS` | `127.0.0.1,localhost` |
-| `DATABASE_URL` | Your Supabase Session pooler connection string, or a local PostgreSQL URL |
+| `DATABASE_URL` | Supabase Session pooler connection string, or a local PostgreSQL URL |
 | `AWS_*` variables | Optional. Only needed to store photos in Supabase Storage instead of the local disk |
 
 The `.env` file is ignored by Git and must never be committed.
@@ -142,7 +142,7 @@ python manage.py seed_barangays
 python manage.py seed_test_accounts
 ```
 
-To create your own admin account instead, run `python manage.py createsuperuser`. When it asks for the barangay, enter `1`.
+To create own admin account instead, run `python manage.py createsuperuser`. When it asks for the barangay, enter `1`.
 
 Run `python manage.py seed_barangays` again after pulling updates, so the barangay center points are saved.
 
@@ -152,7 +152,7 @@ Run `python manage.py seed_barangays` again after pulling updates, so the barang
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000 in your browser.
+Open http://127.0.0.1:8000 in browser.
 
 ## Using the App
 
