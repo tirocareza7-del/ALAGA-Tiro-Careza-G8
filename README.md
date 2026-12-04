@@ -70,6 +70,7 @@ Business rules enforced in the code:
 - Login and logout with protected pages
 - Role-based dashboards for Resident and Admin
 - Profile view and edit
+- Change password from the profile page
 
 ## Tech Stack
 
@@ -167,7 +168,7 @@ Case photos are stored in a Supabase Storage bucket. Without the `AWS_*` variabl
 python manage.py test
 ```
 
-The test command switches to an in-memory SQLite database, so it never touches your Supabase data. The application itself runs on PostgreSQL (Supabase). There are 27 tests covering the case flow (valid and invalid input), login requirements, blocked access to other users' cases, status rules, and the account features.
+The test command switches to an in-memory SQLite database, so it never touches Supabase data. The application itself runs on PostgreSQL (Supabase). The tests cover the case flow (valid and invalid input), login requirements, blocked access to other users' cases, status rules, and the account features.
 
 ## Branching
 
