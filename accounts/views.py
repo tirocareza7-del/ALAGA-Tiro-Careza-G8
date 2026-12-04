@@ -2,8 +2,12 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import PasswordChangeView
+from django.contrib.messages.views import SuccessMessageMixin
+from django.urls import reverse_lazy
 
-from .forms import ProfileUpdateForm, RegistrationForm
+from .forms import ProfileUpdateForm, RegistrationForm, StyledPasswordChangeForm
 
 
 def register(request):
@@ -44,3 +48,9 @@ def profile_edit(request):
             return redirect("profile")
         messages.error(request, "Please fix the errors below.")
     return render(request, "accounts/profile_edit.html", {"form": form})
+
+class ChangePasswordView(LoginRequiredMixin, SuccessMessageMixin, PasswordChangeView):
+    form_class = StyledPasswordChangeForm
+    template_name = "accounts/password_change.html"
+    success_url = reverse_lazy("profile")
+    success_message = "Your password was changed successfully."

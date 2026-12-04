@@ -127,3 +127,38 @@ class AccountTests(TestCase):
         )
         self.resident.refresh_from_db()
         self.assertEqual(self.resident.barangay, new_barangay)
+
+    def test_password_change_requires_login(self):
+        url = reverse("password_change")
+        response = self.client.get(url)
+        self.assertRedirects(
+            response, f"{reverse('login')}?next={url}", fetch_redirect_response=False
+        )
+
+    def test_user_can_change_own_password(self):
+        self.client.force_login(self.resident)
+        response = self.client.post(
+            reverse("password_change"),
+            {
+                "old_password": "Strong#Pass123",
+                "new_password1": "Another#Pass456",
+                "new_password2": "Another#Pass456",
+            },
+        )
+        self.assertRedirects(response, reverse("profile"))
+        self.resident.refresh_from_db()
+        self.assertTrue(self.resident.check_password("Another#Pass456"))
+
+    def test_wrong_old_password_is_rejected(self):
+        self.client.force_login(self.resident)
+        response = self.client.post(
+            reverse("password_change"),
+            {
+                "old_password": "wrong-password",
+                "new_password1": "Another#Pass456",
+                "new_password2": "Another#Pass456",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.resident.refresh_from_db()
+        self.assertTrue(self.resident.check_password("Strong#Pass123"))
