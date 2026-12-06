@@ -11,5 +11,6 @@
     <tr><th>Member since</th><td>{{ profile_user.created_at|date:"M d, Y" }}</td></tr>
   </table>
   <a href="{% url 'profile_edit' %}" class="btn btn-primary">Edit profile</a>
+  <a href="{% url 'password_change' %}" class="btn btn-outline-secondary">Change password</a>
 </div>
 {% endblock %}
